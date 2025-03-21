@@ -1,4 +1,4 @@
-<h1>MAC (Script Engine)
+<h1>MAC (Script Engine)</h1>
 
 For Linux, two packages containing various files are used to set up scenes, scripts, etc.
 The file format for these .pkg files is:
