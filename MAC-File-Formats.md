@@ -23,28 +23,28 @@ TODO: This notation is MISERABLE. This markdown is MISERABLE. I NEED BETTER DOCU
 
 ###  1: TextResource (.txt)
 
-0..4: Identifier (0x1)  
-4..8: Count (number of strings in file)  
-COUNT times:  
-    0..4:     Length of string  
-	4..4+LEN: String (NOT null-terminated)  
+`0..4: Identifier (0x1)  `
+`4..8: Count (number of strings in file)  `
+`COUNT times:  `
+    `0..4:     Length of string  `
+	`4..4+LEN: String (NOT null-terminated) ` 
 	
 Text resources appear to have been useful for the Xbox and nothing else, as all other text in the game is rendered ahead of time as texture buffers.
 
 ###  7: Animation (.anim)
 
-0..4: Identifier(0x7)  
-4..8: Bone count  
-8..12: Frame count  
-BONE_COUNT times:  
-	0..4: Bone name length  
-	4..4+LEN: Bone name as a string  
-	4+LEN..4+LEN+12: Three floats, indicating start x_pos, y_pos, and z_rot ("I-frame")  
-	4+LEN+12..4+LEN+15: Three ubytes, indicating precision of following deltas, in byte width (XW,YW,ZW)  
-	FRAME_COUNT-1 times: ("P-frames")  
-		0..XW: x_delta (signed int)  
-		XW..XW+YW: y_delta (signed int)  
-		XW+YW..XW+YW+ZW: z_delta (signed int)  
+`0..4: Identifier(0x7)  `
+`4..8: Bone count  `
+`8..12: Frame count  `
+`BONE_COUNT times:  `
+	`0..4: Bone name length  `
+	`4..4+LEN: Bone name as a string  `
+	`4+LEN..4+LEN+12: Three floats, indicating start x_pos, y_pos, and z_rot ("I-frame")  `
+	`4+LEN+12..4+LEN+15: Three ubytes, indicating precision of following deltas, in byte width (XW,YW,ZW)  `
+	`FRAME_COUNT-1 times: ("P-frames")  `
+		`0..XW: x_delta (signed int)  `
+		`XW..XW+YW: y_delta (signed int)  `
+		`XW+YW..XW+YW+ZW: z_delta (signed int) ` 
 		
 To find the position of a given frame number N, take the N-1th p_frame, scalar multiply it by 0.001, and add it to frame number 0. (not cumulative)
 There are two formats of animation files offered by the binary - anims, which are the binary packed format above, and source format, which are human readable strings.
@@ -54,24 +54,24 @@ The .anim files provided in this repository are currently not that format, but i
 
 These are not pngs.
 
-0..4: Identifier(0xd)  
-4..8: UNKNOWN_A  (int32)  
-8..12: UNKNOWN_B (int32)  
-12..13: Length of path name (not exact matches, see limbo_mac_runtime/UNKNOWN)  
-13..13+LEN: Path name as a string  
-13+LEN...: TextureBuffer  
-	0..4: Identifier(0x9)  
-	4..5: UNKNOWN_C (byte)  
-	5..6: UNKNOWN_D (byte)  
-	6..8: RenderBuffer_Width  
-	8..10: RenderBuffer_Height  
-	10..12: UNKNOWN_E (ushort)  
-	12..14: UNKNOWN_F (ushort)  
-	14..15: UNKNOWN_G (byte) (unidentified OpenGL field)  
-	15..16: OpenGL_Texture_Max_Level  
-	16..17: OpenGL_Filter_Flags(??)  
-	17..18: Internal PixelFormatType (0xa is the only recorded value, which indicates L8A8 "LUMINANCE 8, ALPHA 8" (b&w w/ alpha))  
-	18...: Image (for L8A8, two-byte pixels, of size RenderBuffer_Width\*RenderBuffer_Height\*4//3) (the extra quarter at the end has currently unknown purpose.)  
+`0..4: Identifier(0xd)  `
+`4..8: UNKNOWN_A  (int32)  `
+`8..12: UNKNOWN_B (int32)  `
+`12..13: Length of path name (not exact matches, see limbo_mac_runtime/UNKNOWN)  `
+`13..13+LEN: Path name as a string  `
+`13+LEN...: TextureBuffer  `
+	`0..4: Identifier(0x9)  `
+	`4..5: UNKNOWN_C (byte)  `
+	`5..6: UNKNOWN_D (byte)  `
+	`6..8: RenderBuffer_Width  `
+	`8..10: RenderBuffer_Height  `
+	`10..12: UNKNOWN_E (ushort)  `
+	`12..14: UNKNOWN_F (ushort)  `
+	`14..15: UNKNOWN_G (byte) (unidentified OpenGL field)  `
+	`15..16: OpenGL_Texture_Max_Level  `
+	`16..17: OpenGL_Filter_Flags(??)  `
+	`17..18: Internal PixelFormatType (0xa is the only recorded value, which indicates L8A8 "LUMINANCE 8, ALPHA 8" (b&w w/ alpha))  `
+	`18...: Image (for L8A8, two-byte pixels, of size RenderBuffer_Width\*RenderBuffer_Height\*4//3) (the extra quarter at the end has currently unknown purpose.)  `
 	
 Many details above are irrelevant to get at least a working PNG rendered, and so are currently left unknown. The images rendered are imperfect, but sufficient to understand what the image is.
 
@@ -80,31 +80,31 @@ Many details above are irrelevant to get at least a working PNG rendered, and so
 Branch files, regardless of the fact that their file extension ends with a ".d", are not zlib compressed.  
 The purpose of branch files are currently unclear, but the format containing them was reversed and demonstrated below:  
 
-0..4: Identifier(0x15)  
-4..8: GoCheckSum(0x8587fdab) (may be different for different versions of limbo? TODO?)  
-8..12: padding  
-12..45: GlobalID (32 hex digit identifier for unknown purpose, null-terminated)  
-45..49: UNKNOWN_A  
-49..53: UNKNOWN_B  
-53..54: UNKNOWN_C  
-54..55: BOOLEAN_D  
-if BOOLEAN_D:  
-	55..56: Custom Declaration String Length  
-	56..56+LEN: Custom Declaration String (currently has unknown purpose)  
-P..P+4: Branch Length (remainder of file, in bytes)  
-P+4..P+4+C: Object Count (represented as a "CompressedUInt16"). C is conditionally 1 or 2 depending on whether the value is less than 0x80 or not.  
-...: Objects  
-	0..C: Identifier  (represented as a "CompressedUInt16"). C is conditionally 1 or 2 depending on whether the value is less than 0x80 or not.  
-	C..2C: Name length  
-	2C..2C+LEN: Name  
-	2C+LEN:3C+LEN: Subobject count  
-	...: Subobjects  
-		0..C: UNKNOWN_UA  
-		C..C+1: UNKNOWN_UB  
-		C+1..2C+1: Alternate String 1 Length  
-		2C+1..2C+1+LEN: Alternate String 1  
-		if ua == 0x7fff:  
-			...: Alternate String 2 (similar to the above, compresseduint16 prepended length followed by that many characters)  
+`0..4: Identifier(0x15)  `
+`4..8: GoCheckSum(0x8587fdab) (may be different for different versions of limbo? TODO?)  `
+`8..12: padding  `
+`12..45: GlobalID (32 hex digit identifier for unknown purpose, null-terminated)  `
+`45..49: UNKNOWN_A  `
+`49..53: UNKNOWN_B  `
+`53..54: UNKNOWN_C  `
+`54..55: BOOLEAN_D  `
+`if BOOLEAN_D:  `
+	`55..56: Custom Declaration String Length  `
+	`56..56+LEN: Custom Declaration String (currently has unknown purpose)  `
+`P..P+4: Branch Length (remainder of file, in bytes)  `
+`P+4..P+4+C: Object Count (represented as a "CompressedUInt16"). C is conditionally 1 or 2 depending on whether the value is less than 0x80 or not.  `
+`...: Objects  `
+	`0..C: Identifier  (represented as a "CompressedUInt16"). C is conditionally 1 or 2 depending on whether the value is less than 0x80 or not.  `
+	`C..2C: Name length  `
+	`2C..2C+LEN: Name  `
+	`2C+LEN:3C+LEN: Subobject count  `
+	`...: Subobjects  `
+		`0..C: UNKNOWN_UA  `
+		`C..C+1: UNKNOWN_UB  `
+		`C+1..2C+1: Alternate String 1 Length  `
+		`2C+1..2C+1+LEN: Alternate String 1  `
+		`if ua == 0x7fff:  `
+			`...: Alternate String 2 (similar to the above, compresseduint16 prepended length followed by that many characters)  `
 
 ### XX: Effects (.fx)
 
