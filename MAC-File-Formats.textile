@@ -3,13 +3,28 @@
 <h3> Field Types </h3>
 
 All fields are little endian (unless otherwise specified)
-* *bool*: Byte-width boolean (0/1 for False/True)
+* *bool 8/32*: Byte/bytes-width boolean (0/1 for False/True)
 * *==[u]==int 8/16/32*: Integer [unsigned]</li>
 * *cint16*: CompressedUInt16 in code. The high bit of the first byte is used to indicate whether or not a second byte follows. Big endian.
 * *float32*: Floating point number (IEEE754). 
 * *byte[N]*: Array of N bytes.
 * *cstring*: Null-terminated string.
 * *pstring*: Length-prefixed string. Uses a _cint16_ to indicate length.
+
+<h3> Script Variable Types </h3>
+
+* 0: void
+* 1: int
+* 2: float
+* 3: bool
+* 4: char
+* 5: vector2i
+* 6: vector2f
+* 7: UNIMP
+* 8: vector3f
+* 9: quaternion
+* 10: entity
+* 11: string
 
 <h2>Package Format</h2>
 
@@ -92,7 +107,7 @@ The purpose of branch files are currently unclear, but the format containing the
 * *uint32*: UNKNOWN_A  
 * *uint32*: UNKNOWN_B  
 * *uint8*: UNKNOWN_C  
-* *bool*: BOOLEAN_D  
+* *bool8*: BOOLEAN_D  
 * if *BOOLEAN_D*:  
 ** *pstring*: Custom Declaration String (currently has unknown purpose)  
 * *uint32*: Branch Length (remainder of file in bytes)  
@@ -108,7 +123,26 @@ The purpose of branch files are currently unclear, but the format containing the
 *** if *UNKNOWN_UA* == 0x7fff:
 **** *pstring*: Alternate String 2
 
-### XX: Effects (.fx)
+<h3>XX: Symbols (.symbol)</h3>
+These are not compressed using zlib. These also lack an identifier field.
 
-Breaking the mold, .fx files are pure text without the above header that are some form of OpenGL C file skullduggerey with currently unknown motives.
+* *uint32*: Symbol Type 1 Count (*S1C*)
+* *S1C* times:
+** *pstring*: Name
+** *pstring*: Alternate String 1
+** *pstring*: Alternate String 2
+** *byte==[44]==*: Full bytes of the internal SymbolStruct structure. (*SYMSTRUCT*)
+** if( *SYMSTRUCT*==[8:12]====2 ):
+*** *uint32*: Parameter count (*PC*)
+*** *PC* times:
+**** *uint32*: Parameter type (see Script Variable Types)
+**** *bool32*: BOOLEAN_A
+**** if *BOOLEAN_A*:
+***** *uint32*: UNKNOWN_B
+
+Symbols are used in conjunction with the .script file adjacent to them.
+
+<h3>XX: Effects (.fx)</h3>
+
+.fx files are pure text without the above header that are some form of OpenGL C file skullduggerey with currently unknown motives.
 The inclusion of these files is unclear, as it seems like they do not get loaded in standard gameplay. The paths for these files, then, are also unknown, and currently dumped in the limbo_mac_boot/UNKNOWN directory.
